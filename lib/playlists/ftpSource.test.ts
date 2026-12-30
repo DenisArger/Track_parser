@@ -34,15 +34,14 @@ describe("buildCatalogsOverFtp previous month", () => {
   beforeEach(() => {
     mockState.listings = {
       "/Server_1": [
-        entry("ODB_Podcast_12_2025", true),
-        entry("ODB_Podcast_12_2026", true),
-        entry("ODB_Podcast_01_2027", true),
+        entry("ODB_Podcast_12", true),
+        entry("ODB_Podcast_01", true),
       ],
-      "/Server_1/ODB_Podcast_12_2026": [
-        entry("Хлеб Наш Насущный - Сегодняшнее чтение 27 декабря 2026.mp3", false),
+      "/Server_1/ODB_Podcast_12": [
+        entry("2026-12-27 Хлеб Наш Насущный - Сегодняшнее чтение.mp3", false),
       ],
-      "/Server_1/ODB_Podcast_01_2027": [
-        entry("Хлеб Наш Насущный - Сегодняшнее чтение 02 января 2027.mp3", false),
+      "/Server_1/ODB_Podcast_01": [
+        entry("2027-01-02 Хлеб Наш Насущный - Сегодняшнее чтение.mp3", false),
       ],
     };
   });
@@ -60,7 +59,7 @@ describe("buildCatalogsOverFtp previous month", () => {
       "2027-01-02",
     ]);
     expect(odp.entries[0].originalPath).toBe(
-      "ODB_Podcast_12_2026/Хлеб Наш Насущный - Сегодняшнее чтение 27 декабря 2026.mp3",
+      "ODB_Podcast_12/2026-12-27 Хлеб Наш Насущный - Сегодняшнее чтение.mp3",
     );
   });
 });

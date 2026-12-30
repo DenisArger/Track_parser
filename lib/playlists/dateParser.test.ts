@@ -6,7 +6,16 @@ import {
 } from "./dateParser";
 
 describe("parseDateFromName", () => {
-  it("парсит числовой формат DD-MM-YYYY (ODB)", () => {
+  it("парсит ISO-формат YYYY-MM-DD (ODB)", () => {
+    const d = parseDateFromName("2026-12-27 Хлеб Наш Насущный - Сегодняшнее чтение");
+    expect(d).not.toBeNull();
+    expect(d!.day).toBe(27);
+    expect(d!.month).toBe(12);
+    expect(d!.year).toBe(2026);
+    expect(d!.raw).toBe("2026-12-27");
+  });
+
+  it("парсит DD-MM-YYYY (ODB)", () => {
     const d = parseDateFromName("Хлеб Наш Насущный - Сегодняшнее чтение 01-09-2026");
     expect(d).not.toBeNull();
     expect(d!.day).toBe(1);

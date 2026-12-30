@@ -38,6 +38,7 @@ const RU_MONTH_REGEX = new RegExp(
   `(?<![0-9])(\\d{1,2})\\s+(${RU_MONTH_PATTERN})(?![а-яёА-ЯЁ])`,
   "i",
 );
+export const ISO_DATE_REGEX = /(?<![0-9])(\d{4})[-.](\d{1,2})[-.](\d{1,2})(?![0-9])/;
 const NUMERIC_REGEX =
   /(?<![0-9])(\d{1,2})[-.](\d{1,2})(?:[-.](\d{2,4}))?(?![0-9])/;
 const FOLDER_YEAR_REGEX = /(?:^|[^0-9])((?:19|20)\d{2})(?![0-9])/;
@@ -62,6 +63,16 @@ export function parseDateFromName(
   opts: { defaultYear?: number } = {},
 ): ParsedDate | null {
   const fallbackYear = opts.defaultYear ?? new Date().getFullYear();
+
+  const iso = name.match(ISO_DATE_REGEX);
+  if (iso) {
+    const year = parseInt(iso[1], 10);
+    const month = parseInt(iso[2], 10);
+    const day = parseInt(iso[3], 10);
+    if (isValidDM(day, month)) {
+      return { day, month, year, raw: iso[0] };
+    }
+  }
 
   const numeric = name.match(NUMERIC_REGEX);
   if (numeric) {
