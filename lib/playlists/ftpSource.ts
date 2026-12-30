@@ -107,38 +107,61 @@ export async function buildCatalogsOverFtp(
 ): Promise<CatalogResult[]> {
   const remote = await fetchCatalogs(ftpConfig, target);
   const results = remote.map((rc) =>
-      buildCatalogPlaylistFromFiles(
-        rc.files,
-        rc.folderLabel,
-        rc.profile,
-        target,
-        rc.resolvePath,
-      ),
+    buildCatalogPlaylistFromFiles(
+      rc.files,
+      rc.folderLabel,
+      rc.profile,
+      target,
+      rc.resolvePath,
+    ),
   );
 
+  const odp = results.find((r) => r.profile.id === "odp");
+  if (odp) {
+    const cur = remote.find((r) => r.profile.id === "odp");
+    console.log("[MonthlyRubrics][odp] current folder:", cur?.folderLabel, "files:", cur?.files.length, "entries:", odp.entries.length);
+  }
+
   const includePrev = target.includePrevMonthDays ?? 0;
-  if (includePrev > 0) {
+  if (includePrev <= 0) {
+    console.log("[MonthlyRubrics] includePrev = 0, previous month not fetched");
+  } else {
     const prevTarget: TargetMonth = {
       month: target.month === 1 ? 12 : target.month - 1,
       year: target.month === 1 ? target.year - 1 : target.year,
       day: 1,
       includePrevMonthDays: includePrev,
     };
+    console.log("[MonthlyRubrics] includePrev target:", target, "prevTarget:", prevTarget);
     const prevRemote = await fetchCatalogs(ftpConfig, prevTarget);
     for (let i = 0; i < results.length; i++) {
       const rc = prevRemote[i];
-      if (!rc || !rc.files.length) continue;
+      if (!rc) continue;
+      if (rc.profile.id === "odp") {
+        console.log("[MonthlyRubrics][odp] prev folder:", rc.folderLabel, "files:", rc.files.length);
+      }
+      if (!rc.files.length) continue;
       const prevRes = buildCatalogPlaylistFromFiles(
         rc.files,
         rc.folderLabel,
         rc.profile,
         target,
+        rc.resolvePath,
       );
+      if (rc.profile.id === "odp") {
+        console.log("[MonthlyRubrics][odp] prev entries:", prevRes.entries.length, "otherMonths:", prevRes.otherMonths);
+        for (const e of prevRes.entries.slice(0, 10)) {
+          console.log("[MonthlyRubrics][odp] prev entry:", e.dateYmd, e.title);
+        }
+      }
       results[i].entries = [...results[i].entries, ...prevRes.entries].sort((a, b) =>
         a.dateYmd.localeCompare(b.dateYmd),
       );
       results[i].unmatched.push(...prevRes.unmatched);
       results[i].otherMonths += prevRes.otherMonths;
+      if (rc.profile.id === "odp") {
+        console.log("[MonthlyRubrics][odp] merged entries:", results[i].entries.length);
+      }
     }
   }
 
