@@ -182,7 +182,7 @@ export function buildCatalogPlaylistFromFiles(
     // Даты без явного года (русский стиль "5 декабря") наследуют год папки/цели.
     // При переходе через год (январь цели, декабрь треков) год нужно сдвинуть назад.
     const numeric = f.match(/(?<![0-9])(\\d{1,2})[-.](\\d{1,2})(?:[-.](\\d{2,4}))?(?![0-9])/);
-    if (!numeric?.[3] && date.month > target.month) {
+    if (!numeric?.[3] && year === target.year && date.month > target.month) {
       date.year -= 1;
     }
     const isTargetMonth = date.month === target.month && date.year === target.year;

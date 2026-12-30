@@ -169,6 +169,31 @@ describe("buildCatalogPlaylist", () => {
     expect(res.entries.map((e) => e.day)).toEqual([5, 10]);
   });
 
+  it("переход через год: декабрь без года в папке текущего года", () => {
+    const res = buildCatalogPlaylistFromFiles(
+      ["Хлеб Наш Насущный - Сегодняшнее чтение 27 декабря.mp3"],
+      "/Server_1/ODB_Podcast_01",
+      profile("odp"),
+      { month: 1, year: 2027, includePrevMonthDays: 5 },
+    );
+
+    expect(res.entries).toHaveLength(1);
+    expect(res.entries[0].date.year).toBe(2026);
+    expect(res.entries[0].date.month).toBe(12);
+  });
+
+  it("переход через год: декабрь уже в папке 2026 не съезжает на 2025", () => {
+    const res = buildCatalogPlaylistFromFiles(
+      ["Хлеб Наш Насущный - Сегодняшнее чтение 27 декабря.mp3"],
+      "/Server_1/ODB_Podcast_12_2026",
+      profile("odp"),
+      { month: 1, year: 2027, includePrevMonthDays: 5 },
+    );
+
+    expect(res.entries).toHaveLength(1);
+    expect(res.entries[0].date.year).toBe(2026);
+  });
+
   it("buildCatalogPlaylistFromFiles работает без ФС (путь FTP)", () => {
     const files = [
       "Хлеб Наш Насущный - Сегодняшнее чтение 05-09-2026.mp3",
