@@ -244,6 +244,17 @@ export function buildAllPlaylists(
   return list.map((p) => buildCatalogPlaylist(root, p, target));
 }
 
+export function resolveTrackRawName(
+  entry: PlaylistEntry,
+  currentFolder: string,
+): string {
+  const p = entry.originalPath;
+  if (p && !p.startsWith("/") && !/^[a-zA-Z]:[\\/]/.test(p) && /[\\/]/.test(p)) {
+    return p;
+  }
+  return `${currentFolder}/${entry.originalName}`;
+}
+
 export function serializeM3U(
   entries: PlaylistEntry[],
   opts: { relative?: boolean; baseDir?: string } = {},

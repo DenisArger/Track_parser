@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FtpConfig } from "@/types/track";
 import { buildCatalogsOverFtp } from "@/lib/playlists/ftpSource";
-import { serializeM3U, resolveRubric } from "@/lib/playlists/playlistBuilder";
+import { serializeM3U, resolveRubric, resolveTrackRawName } from "@/lib/playlists/playlistBuilder";
 import {
   uploadPlaylistToStreamingCenter,
   StreamingCenterTrack,
@@ -120,7 +120,7 @@ export async function POST(req: NextRequest) {
       const fileName = `${safeName(rubricName)}.m3u`;
       const folderName = r.folder?.split("/").pop() || "";
       const tracks: StreamingCenterTrack[] = r.entries.map((e) => ({
-        raw_name: folderName ? `${folderName}/${e.originalName}` : e.originalName,
+        raw_name: resolveTrackRawName(e, folderName),
         artist: "",
         title: e.title,
       }));

@@ -23,6 +23,7 @@ export interface RemoteCatalog {
   profile: CatalogProfile;
   folderLabel: string | null;
   files: string[];
+  resolvePath?: (fileName: string) => string;
 }
 
 async function connect(ftpConfig: FtpConfig): Promise<Client> {
@@ -74,6 +75,13 @@ export async function fetchCatalogs(
     }
 
     const allNames = all.map((i) => i.name);
+    const base = effectiveRoot.replace(/\/+$/, "");
+    const resolvePath = (folder: string, fileName: string) => {
+      const rel = folder.startsWith(base)
+        ? folder.slice(base.length).replace(/^\/+/, "")
+        : folder.replace(/^\/+/, "");
+      return `${rel}/${fileName}`;
+    };
     const result: RemoteCatalog[] = [];
     for (const profile of CATALOGS) {
       const folderName =
@@ -85,7 +93,7 @@ export async function fetchCatalogs(
       }
       const folderPath = `${effectiveRoot}/${folderName}`.replace(/\/+/g, "/");
       const files = await listDir(client, folderPath);
-      result.push({ profile, folderLabel: folderPath, files });
+      result.push({ profile, folderLabel: folderPath, files, resolvePath: (f) => resolvePath(folderPath, f) });
     }
     return result;
   } finally {
@@ -99,12 +107,13 @@ export async function buildCatalogsOverFtp(
 ): Promise<CatalogResult[]> {
   const remote = await fetchCatalogs(ftpConfig, target);
   const results = remote.map((rc) =>
-    buildCatalogPlaylistFromFiles(
-      rc.files,
-      rc.folderLabel,
-      rc.profile,
-      target,
-    ),
+      buildCatalogPlaylistFromFiles(
+        rc.files,
+        rc.folderLabel,
+        rc.profile,
+        target,
+        rc.resolvePath,
+      ),
   );
 
   const includePrev = target.includePrevMonthDays ?? 0;

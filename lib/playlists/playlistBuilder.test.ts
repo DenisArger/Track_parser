@@ -7,6 +7,7 @@ import {
   buildCatalogPlaylist,
   buildCatalogPlaylistFromFiles,
   resolveCatalogFolderName,
+  resolveTrackRawName,
   writeM3U,
   CATALOGS,
 } from "./index";
@@ -192,6 +193,21 @@ describe("buildCatalogPlaylist", () => {
 
     expect(res.entries).toHaveLength(1);
     expect(res.entries[0].date.year).toBe(2026);
+  });
+
+  it("send использует папку источника для треков прошлого месяца", () => {
+    const prev = {
+      day: 27,
+      date: { day: 27, month: 12, year: 2026, raw: "27 декабря" },
+      dateYmd: "2026-12-27",
+      title: "Сегодняшнее чтение",
+      canonicalName: "2026-12-27 ODB_Podcast_01_01_59 — Сегодняшнее чтение",
+      originalPath: "ODB_Podcast_12/Хлеб Наш Насущный - Сегодняшнее чтение 27 декабря.mp3",
+      originalName: "Хлеб Наш Насущный - Сегодняшнее чтение 27 декабря.mp3",
+    };
+    expect(resolveTrackRawName(prev as never, "ODB_Podcast_01")).toBe(
+      "ODB_Podcast_12/Хлеб Наш Насущный - Сегодняшнее чтение 27 декабря.mp3",
+    );
   });
 
   it("buildCatalogPlaylistFromFiles работает без ФС (путь FTP)", () => {
