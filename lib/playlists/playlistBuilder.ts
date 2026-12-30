@@ -79,12 +79,16 @@ export function resolveCatalogFolderName(
 
   const kw = profile.matchKeyword.toLowerCase();
   const mmPattern = new RegExp(`(^|\\D)${mm}(\\D|$)`, "i");
-  return dirs.find((n) => {
+  const candidates = dirs.filter((n) => {
     const lower = n.toLowerCase();
     if (!lower.includes(kw)) return false;
     if (!mmPattern.test(n)) return false;
     return true;
-  }) ?? null;
+  });
+  const withYear = candidates
+    .map((name) => ({ name, year: extractYearFromFolder(name) }))
+    .filter((c) => c.year === target.year);
+  return (withYear[0]?.name ?? candidates[0]) ?? null;
 }
 
 function resolveFolder(

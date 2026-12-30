@@ -281,6 +281,21 @@ describe("resolveCatalogFolderName", () => {
     expect(name).toBe("69 Renner_podcast_09_2026");
   });
 
+  it("предпочитает папку с годом, совпадающим с целевым", () => {
+    const dirs = [
+      "ODB_Podcast_12_2025",
+      "ODB_Podcast_12_2026",
+      "ODB_Podcast_01_2026",
+      "ODB_Podcast_01_2027",
+    ];
+    expect(resolveCatalogFolderName(dirs, profile("odp"), { month: 12, year: 2026 })).toBe(
+      "ODB_Podcast_12_2026",
+    );
+    expect(resolveCatalogFolderName(dirs, profile("odp"), { month: 1, year: 2027 })).toBe(
+      "ODB_Podcast_01_2027",
+    );
+  });
+
   it("находит по ключевому слову, если шаблон не совпал", () => {
     const alt = ["Renner_старое_09"];
     const name = resolveCatalogFolderName(alt, profile("renner"), {
